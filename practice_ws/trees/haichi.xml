@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<root BTCPP_format="4" main_tree_to_execute="BowlingTree">
+
+  <BehaviorTree ID="BowlingTree">
+    <Sequence name="BowlingRoot">
+
+      <!-- 1. アーム初期化 & グリッパーを開く -->
+      <InitAndOpen name="InitAndOpen" />
+
+      <!-- 2. ボールを探索して接近（見失ったら最大5回まで再探索） -->
+      <RetryUntilSuccessful name="AcquireBall" num_attempts="5">
+        <Fallback name="SearchOrApproach">
+          <ApproachBall name="ApproachBall" />
+          <Sequence name="SearchAndRetry">
+            <SearchBall name="SearchBall" max_cycles="4" />
+            <ApproachBall name="ApproachBallAfterSearch" />
+          </Sequence>
+        </Fallback>
+      </RetryUntilSuccessful>
+
+      <!-- 3. アームを下げて掴む -->
+      <GraspBall name="GraspBall" j2="1.55" j3="0.75" j4="0.55" />
+
+      <!-- 4. アームを持ち上げる -->
+      <LiftArm name="LiftArm" j2="0.5" />
+
+      <!-- 5. ゆっくり旋回 -->
+      <TurnAround name="TurnAround" angular_z="0.25" duration="6.28" />
+
+      <!-- 6. ボールを置く -->
+      <PlaceBall name="PlaceBall" j2="1.55" j3="0.75" j4="0.55" />
+
+      <!-- 7. バックしてアームを戻す -->
+      <BackUpAndReset name="BackUpAndReset" linear_x="-0.1" duration="1.5" />
+
+    </Sequence>
+  </BehaviorTree>
+
+  <!-- Groot2 / エディタ用のノード定義 -->
+  <TreeNodesModel>
+    <Action ID="InitAndOpen" />
+    <Action ID="SearchBall">
+      <input_port name="max_cycles" default="4" />
+    </Action>
+    <Action ID="ApproachBall" />
+    <Action ID="GraspBall">
+      <input_port name="j2" default="1.55" />
+      <input_port name="j3" default="0.75" />
+      <input_port name="j4" default="0.55" />
+    </Action>
+    <Action ID="LiftArm">
+      <input_port name="j2" default="0.5" />
+    </Action>
+    <Action ID="TurnAround">
+      <input_port name="angular_z" default="0.25" />
+      <input_port name="duration" default="6.28" />
+    </Action>
+    <Action ID="PlaceBall">
+      <input_port name="j2" default="1.55" />
+      <input_port name="j3" default="0.75" />
+      <input_port name="j4" default="0.55" />
+    </Action>
+    <Action ID="BackUpAndReset">
+      <input_port name="linear_x" default="-0.1" />
+      <input_port name="duration" default="1.5" />
+    </Action>
+  </TreeNodesModel>
+
+</root>
