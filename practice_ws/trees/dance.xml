@@ -1,0 +1,44 @@
+<root>
+    <BehaviorTree ID="drive_and_emote">
+        <Sequence name="main">
+            <!-- 1. アームとタイヤを同時に約3秒間動かす -->
+            <Parallel name="move_arm_and_wheels" success_count="[2]" failure_count="[1]">
+                <!-- タイヤを3秒間動かす（環境に合わせてGoToPoseやWait等に調整してください） -->
+                <Sequence name="drive_3sec">
+                    <SetDestination name="set_drive_target" value="[(1.0, 0.0, 0.0)]"/>
+                    <GoToPose name="go_forward"/>
+                </Sequence>
+
+                <!-- アームを3秒間動かす（仮のアクションノード名です） -->
+                <Sequence name="move_arm_3sec">
+                    <SetArmPose name="arm_move" value="[(0.0, 0.5, 0.0)]"/>
+                    <Wait name="wait_arm" msec="[3000]"/>
+                </Sequence>
+            </Parallel>
+
+            <!-- 2. 判定結果の仮置き（他担当の判定ノードと差し替える部分） -->
+            <!-- ガッツポーズを試す場合は "guts"、うなだれるを試す場合は "slump" に変更 -->
+            <SetBlackboard name="dummy_judge" key="emotion" value="guts"/>
+
+            <!-- 3. 判定結果に応じてガッツポーズ or うなだれるに分岐 -->
+            <Fallback name="select_emote">
+                <!-- パターンA: ガッツポーズ -->
+                <Sequence name="do_guts_pose">
+                    <CheckBlackboard name="is_guts" key="emotion" expected="guts"/>
+                    <SetArmPose name="arm_up" value="[(0.0, 1.5, 0.0)]"/>
+                    <SetBlackboard name="log_guts" key="result" value="guts pose done"/>
+                </Sequence>
+
+                <!-- パターンB: うなだれる -->
+                <Sequence name="do_slump_pose">
+                    <CheckBlackboard name="is_slump" key="emotion" expected="slump"/>
+                    <SetArmPose name="arm_down" value="[(0.0, -0.5, 0.0)]"/>
+                    <SetBlackboard name="log_slump" key="result" value="slump pose done"/>
+                </Sequence>
+            </Fallback>
+
+            <!-- 4. 結果の表示 -->
+            <ShowBlackboard name="show_result" key="result"/>
+        </Sequence>
+    </BehaviorTree>
+</root>
