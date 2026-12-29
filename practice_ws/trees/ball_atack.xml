@@ -1,0 +1,39 @@
+<root>
+    <BehaviorTree ID="ball_atack">
+    <!-- ボールを見つける → 後ろに下がる → ダッシュして体当たり -->
+    <!-- 前提：ボールはレーン上の (0.8, 0.0) 付近に置かれている。ロボットはその手前でピン方向(0度)を向いている -->
+    <!-- 座標 (x, y, 角度) と Sleep の時間は、ワールドで試しながら調整すること -->
+    <Sequence name="main">
+
+        <!-- ===== ① ボールが見えるか確認（見えなければ最大5回やり直す） ===== -->
+        <SetDetector name="set ball_detector" func_name="my_dtcs.d_orange" id="None"/>
+        <Retry name="watch_until_found" num_failures="[5]">
+            <Sequence name="try_watch">
+                <Sleep name="wait" time="[1]"/>
+                <Watch name="watch_ball"/>
+            </Sequence>
+        </Retry>
+        <ArmHome name="arm_up"/>    <!-- アームをたたむ（体当たりのとき邪魔にならないように） -->
+
+        <!-- ===== ② 後ろに下がる（ボールの手前 0.4m まで） ===== -->
+        <!-- 後ろへ移動するとき、Nav2 はその場で回転してから進むことがある。 -->
+        <!-- 回転でボールに当たらないよう、ボールから十分離れた点を選ぶこと -->
+        <SetDestination name="set_back" value="[(0.0, 0.0, 300.0)]"/>
+        <GoToPose name="go_back"/>
+        <Sleep name="ready" time="[1]"/>
+
+        <!-- ===== ③ ダッシュして体当たり ===== -->
+        <!-- ゴールをボールより奥に置くと、ボールの手前で減速しない -->
+        <SetDestination name="set_dash" value="[(3.5, -1.5, 300.0)]"/>
+        <Parallel name="dash" policy="SuccessOnOne">
+            <GoToPose name="dash_to_ball"/>
+            <Sleep name="dash_time" time="[15]"/>   <!-- 体当たり後に止める。ピンまで突っ込まないように -->
+        </Parallel>
+        <StopNav name="stop_after_hit"/>
+
+         <!--<SetBlackboard name="msg" key="msg" value="ball hit!"/>
+        <ShowBlackboard name="show" key="msg"/>
+        -->
+    </Sequence>
+    </BehaviorTree>
+</root>
