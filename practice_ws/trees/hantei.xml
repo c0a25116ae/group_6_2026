@@ -1,0 +1,20 @@
+<root>
+    <BehaviorTree ID="hantei">
+    <Selector name="strike_or_not">
+        <!-- Strikeじゃなければ (悲しむ) -->
+        <Sequence name="not_strike">
+            <!-- <ArmAngle name="arm_angle" j1="[0]" j2="[90]" j3="[0]" j4="[0]" j5="[0]" j6="[0]"/>
+            <Sleep name="sleep" time="[1]"/> -->
+            <SetDetector name="set_standing_coke" func_name="bowling_test.strike_checker" id="None"/>
+            <Watch name="watch_coke_z"/>
+            <!-- <ArmHome name="home"/> -->
+            <!--腕より上にコーラ缶があるか判定-->
+            <SetBlackboard name="msg" key="msg" value="not strike"/>
+        </Sequence>
+        <!-- strikeならば（watch_coke_y で見えなかったら　こちらへ行く) -->
+        <Sequence name="strike">
+        <SetBlackboard name="msg" key="msg" value="Strike"/>
+        </Sequence>
+    </Selector>
+    </BehaviorTree>
+</root>
